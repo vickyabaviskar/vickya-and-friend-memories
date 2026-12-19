@@ -395,9 +395,59 @@
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
       [data-reveal] { opacity: 1 !important; transform: none !important; }
     }
+
+    /* Live Real-Life Cherry Blossom Theme */
+    #sakura-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(180deg, rgba(12, 8, 18, 0.62) 0%, rgba(16, 10, 24, 0.72) 55%, rgba(7, 6, 10, 0.88) 100%),
+        url("https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=1920&q=80");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      transition: opacity 420ms var(--ease-cinema);
+    }
+    body.theme-classic #sakura-backdrop,
+    body.theme-classic #sakura-petals-canvas {
+      opacity: 0;
+      visibility: hidden;
+    }
+    #sakura-petals-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      transition: opacity 420ms var(--ease-cinema);
+    }
+    #app-shell, #landing-screen {
+      position: relative;
+      z-index: 2;
+    }
+    body.theme-sakura .hairline-card {
+      background: linear-gradient(180deg, rgba(24, 16, 32, 0.62) 0%, rgba(15, 10, 22, 0.78) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    body.theme-sakura .glass-panel {
+      background: rgba(18, 12, 26, 0.72);
+    }
+    body.theme-sakura {
+      --accent-lavender: #f9a8d4;
+      --border-hairline: rgba(249, 168, 212, 0.16);
+      --border-strong: rgba(249, 168, 212, 0.34);
+    }
   </style>
 </head>
-<body class="film-grain cinema-vignette">
+<body class="film-grain cinema-vignette theme-sakura">
+
+  <!-- Live Real-Life Cherry Blossom Backdrop -->
+  <div id="sakura-backdrop" aria-hidden="true"></div>
+  <canvas id="sakura-petals-canvas" aria-hidden="true"></canvas>
 
   <!-- Opening Cinematic Sequence -->
   <section id="landing-screen" class="cinema-vignette">
@@ -1192,8 +1242,8 @@ create policy "tgod_storage_cap_read_unlocked" on storage.objects for select
        ====================================================================== */
     /*__TGOD_CLOUD_CONFIG_START__*/
     const BUILTIN_CLOUD_CONFIG = {
-      url: 'https://mwbmazohbemrnpzseude.supabase.co',
-      publishableKey: 'sb_publishable_jlgiZLjH3AkK_lRIuHyrOw_ngakERyV',
+      url: '',
+      publishableKey: '',
     };
     /*__TGOD_CLOUD_CONFIG_END__*/
 
@@ -3872,6 +3922,18 @@ create policy "tgod_storage_cap_read_unlocked" on storage.objects for select
           <span class="mode-pill ${State.mode === 'cloud' ? 'cloud' : 'local'}">${icon(State.mode === 'cloud' ? 'cloud' : 'database', 12)} ${State.mode === 'cloud' ? (State.isAdminCloud ? 'Cloud · Admin' : 'Cloud · Shared') : 'Local Only'}</span>
         </div>
 
+
+        <!-- Background Theme Switcher -->
+        <section class="hairline-card card-pad stack-sm">
+          <p class="eyebrow">Appearance</p>
+          <h2 class="section-title" style="font-size:1.35rem;">Background Theme</h2>
+          <p class="muted" style="font-size:12.5px;margin:0;">Switch between the live real-life Cherry Blossom backdrop with drifting petals and Classic Dark.</p>
+          <div class="row-wrap" style="gap:10px;margin-top:6px;">
+            <button type="button" id="th-sakura" class="btn-primary btn-sm">🌸 Cherry Blossom (Live)</button>
+            <button type="button" id="th-classic" class="btn-ghost btn-sm">Classic Dark</button>
+          </div>
+        </section>
+
         <!-- My Contributor Card -->
         <section class="hairline-card card-pad stack-md">
           <p class="eyebrow">My Profile on This Device</p>
@@ -3980,6 +4042,17 @@ create policy "tgod_storage_cap_read_unlocked" on storage.objects for select
       </div>`;
 
       hydrateMedia(outlet);
+
+
+      const btnSakura = outlet.querySelector('#th-sakura');
+      const btnClassic = outlet.querySelector('#th-classic');
+      if (btnSakura && btnClassic) {
+        const curTh = localStorage.getItem('tgod_bg_theme_v1') || 'sakura';
+        btnSakura.className = curTh === 'sakura' ? 'btn-primary btn-sm' : 'btn-ghost btn-sm';
+        btnClassic.className = curTh === 'classic' ? 'btn-primary btn-sm' : 'btn-ghost btn-sm';
+        btnSakura.addEventListener('click', () => { applyBgTheme('sakura'); toast('Switched to Live Cherry Blossom theme 🌸', 'success'); renderSettings(outlet); });
+        btnClassic.addEventListener('click', () => { applyBgTheme('classic'); toast('Switched to Classic Dark theme.', 'info'); renderSettings(outlet); });
+      }
 
       outlet.querySelector('#set-edit-id').addEventListener('click', () => openIdentityModal(() => renderSettings(outlet), true));
       outlet.querySelector('#set-av-file').addEventListener('change', async (e) => {
@@ -4181,6 +4254,86 @@ create policy "tgod_storage_cap_read_unlocked" on storage.objects for select
         startParticles('landing-particles', 36);
       }
     }
+
+
+    /* ======================================================================
+       LIVE REAL-LIFE CHERRY BLOSSOM PETALS & THEME TOGGLE
+       ====================================================================== */
+    const THEME_KEY = 'tgod_bg_theme_v1';
+    function applyBgTheme(theme) {
+      const t = theme === 'classic' ? 'classic' : 'sakura';
+      document.body.classList.toggle('theme-sakura', t === 'sakura');
+      document.body.classList.toggle('theme-classic', t === 'classic');
+      localStorage.setItem(THEME_KEY, t);
+    }
+    applyBgTheme(localStorage.getItem(THEME_KEY) || 'sakura');
+
+    (function startSakuraPetals() {
+      const canvas = document.getElementById('sakura-petals-canvas');
+      if (!canvas) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      let w = canvas.width = window.innerWidth;
+      let h = canvas.height = window.innerHeight;
+      const onResize = () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      };
+      window.addEventListener('resize', onResize, { passive: true });
+
+      const count = w < 640 ? 22 : 42;
+      const colors = ['rgba(255, 228, 238, 0.85)', 'rgba(251, 207, 232, 0.8)', 'rgba(249, 168, 212, 0.72)', 'rgba(255, 241, 245, 0.9)'];
+      const petals = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        size: 5 + Math.random() * 7,
+        speedY: 0.7 + Math.random() * 1.15,
+        speedX: 0.35 + Math.random() * 0.75,
+        sway: Math.random() * Math.PI * 2,
+        swaySpeed: 0.012 + Math.random() * 0.02,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.035,
+        flip: Math.random() * Math.PI * 2,
+        flipSpeed: 0.02 + Math.random() * 0.025,
+        color: colors[Math.floor(Math.random() * colors.length)],
+      }));
+
+      function drawPetal(p) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.scale(1, Math.cos(p.flip) * 0.65 + 0.35);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(-p.size * 0.6, -p.size * 0.4, -p.size * 0.8, p.size * 0.6, 0, p.size * 1.1);
+        ctx.bezierCurveTo(p.size * 0.8, p.size * 0.6, p.size * 0.6, -p.size * 0.4, 0, 0);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function tick() {
+        if (!document.hidden && document.body.classList.contains('theme-sakura')) {
+          ctx.clearRect(0, 0, w, h);
+          for (const p of petals) {
+            p.sway += p.swaySpeed;
+            p.x += p.speedX + Math.sin(p.sway) * 0.6;
+            p.y += p.speedY;
+            p.rot += p.rotSpeed;
+            p.flip += p.flipSpeed;
+            if (p.y > h + 20 || p.x > w + 20) {
+              p.x = Math.random() * (w + 100) - 80;
+              p.y = -18;
+            }
+            drawPetal(p);
+          }
+        }
+        window.requestAnimationFrame(tick);
+      }
+      window.requestAnimationFrame(tick);
+    })();
 
     boot();
   })();
